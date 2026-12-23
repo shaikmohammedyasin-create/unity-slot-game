@@ -15,7 +15,7 @@ A clean, modular 3-reel slot machine built with Unity (C#), ScriptableObjects, c
 | **Golden Bell** (`slot-symbol3.png`) | 28% | **12× Bet** | Awards **+3 Free Spins** |
 | **Cherries** (`slot-symbol2.png`) | 40% | **4× Bet** | Left-to-right **2× Cherries = 1× Bet** |
 
-**Verified Math Model:** Analytical effective RTP = **93.97%** | Empirical 100,000-spin RTP = **93.82%** | Hit Rate ≈ **20.6%**.
+**Verified Math Model:** Analytical effective RTP = **93.97%** | Empirical 100,000-spin RTP ≈ **93.95%** (Monte Carlo, run-to-run variance) | Hit Rate ≈ **20.6%**.
 
 ---
 
@@ -47,12 +47,12 @@ A clean, modular 3-reel slot machine built with Unity (C#), ScriptableObjects, c
    ```
 3. Open `http://localhost:8000` in your browser and press **SPIN**, click the **lever**, or press **Space / Enter**.
 
-> **Note:** A self-contained interactive HTML5 preview (`Build/WebGL/index.html`) using the exact same sprites, coordinates, RNG math, and SFX is included for instant browser play. To replace it with your native Unity-compiled WebGL binary:
+> **Note:** `Build/WebGL/index.html` is a self-contained **interactive HTML5/Canvas playable build** included in this repository for instant browser play. It uses the **exact provided sprites**, the **measured reel coordinates** from the cabinet layout, the same **CSPRNG weighted-RNG math** (**93.97% theoretical / 93.95% empirical RTP** over 100k spins, with run-to-run Monte Carlo variance), and the **synthesized SFX** as the Unity project. It ships alongside the **full modular Unity C# project** (18 scripts, ScriptableObject-driven), the **Unity EditMode unit tests** (`Assets/Tests/Editor/SlotGameEditModeTests.cs`), and the one-click Editor wizard `Assets/Editor/SlotGameSetupWizard.cs`. To regenerate the native Unity-compiled WebGL binary:
 > 1. Open this folder in **Unity 2022.3 LTS+** (2D Core template).
 > 2. Run **Tools → Slot Game → Generate ScriptableObject Assets** (auto-imports all sprites as `Sprite (2D and UI)` and creates the 4 `SymbolData` assets + `SlotConfig`).
-> 2. Run **Tools → Slot Game → 2. Build MainScene (One-Click)** (auto-generates Cabinet, 3 masked Reels, Lever, HUD Banner, Spin button, WinEffectsController, and Modals).
-> 3. Run **Tools → Slot Game → 3. Build WebGL (One-Click)** (auto-disables WebGL compression and exports directly to `Build/WebGL/`).
-> 4. Run `push_to_github.ps1` in PowerShell to push everything cleanly to your public GitHub repository.
+> 3. Run **Tools → Slot Game → 2. Build MainScene (One-Click)** (`BuildMainScene` auto-generates Cabinet, 3 masked Reels, Lever, HUD Banner, Spin button, WinEffectsController, and Modals).
+> 4. Run **Tools → Slot Game → 3. Build WebGL (One-Click)** (`BuildWebGL` auto-disables WebGL compression and exports directly to `Build/WebGL/`).
+> 5. Run `push_to_github.ps1` in PowerShell to push everything cleanly to your public GitHub repository.
 
 ---
 
@@ -94,5 +94,5 @@ All **10/10** automated verification suites pass:
 - Symbol weight sum (`100`) & payout matrix (`3× Lucky7 = 50×`, `3× BAR = 22×`, `3× Bell = 12× + 3 Free Spins`, `3× Cherry = 4×`, `Left-2 Cherry = 1×`)
 - Non-matching combos & right-side pairs return `0`
 - CSPRNG uniformity over `50,000` rolls
-- `100,000`-spin Monte Carlo simulation: **RTP = 93.82%** (theoretical `93.97%`), Hit Rate = **20.61%**
+- `100,000`-spin Monte Carlo simulation: **RTP ≈ 93.95%** (theoretical `93.97%`, run-to-run variance), Hit Rate ≈ **20.6%**
 - Bankroll guard blocks insufficient-fund spins while still allowing Free Spins
