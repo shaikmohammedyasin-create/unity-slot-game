@@ -50,6 +50,9 @@ namespace SlotGame.Data
         [Tooltip("Marks this symbol as the top-tier jackpot symbol for celebratory VFX/SFX.")]
         [SerializeField] private bool isJackpotSymbol = false;
 
+        [Tooltip("When enabled, this symbol substitutes for any regular symbol on the payline.")]
+        [SerializeField] private bool isWild = false;
+
         public SymbolType SymbolType => symbolType;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? symbolType.ToString() : displayName;
         public Sprite Sprite => sprite;
@@ -59,6 +62,7 @@ namespace SlotGame.Data
         public int LeftTwoMultiplier => leftTwoMultiplier;
         public int FreeSpinsOnThreeOfAKind => freeSpinsOnThreeOfAKind;
         public bool IsJackpotSymbol => isJackpotSymbol;
+        public bool IsWild => isWild;
 
 #if UNITY_EDITOR
         /// <summary>

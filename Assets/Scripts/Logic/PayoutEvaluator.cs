@@ -72,11 +72,27 @@ namespace SlotGame.Logic
             int reelCount = outcomes.Length;
             bool[] mask = new bool[reelCount];
 
-            // 1. Check primary win condition: ALL reels match the first symbol.
-            SymbolData first = outcomes[0];
-            bool allMatch = true;
-            for (int i = 1; i < reelCount; i++)
+            // 1. Check primary win condition: ALL reels match (supporting optional Wild substitution).
+            SymbolData anchor = null;
+            for (int i = 0; i < reelCount; i++)
             {
+                if (!outcomes[i].IsWild)
+                {
+                    anchor = outcomes[i];
+                    break;
+                }
+            }
+            // If every reel is Wild, treat the first reel as the winning anchor.
+            SymbolData first = anchor != null ? anchor : outcomes[0];
+            bool usedWild = false;
+            bool allMatch = true;
+            for (int i = 0; i < reelCount; i++)
+            {
+                if (outcomes[i].IsWild)
+                {
+                    usedWild = anchor != null;
+                    continue;
+                }
                 if (outcomes[i].SymbolType != first.SymbolType)
                 {
                     allMatch = false;
@@ -96,11 +112,12 @@ namespace SlotGame.Logic
                     ? WinTier.Jackpot
                     : (freeSpins > 0 ? WinTier.BonusTrigger : WinTier.ThreeOfAKind);
 
+                string wildTag = usedWild ? " (WILD!)" : "";
                 string label = first.IsJackpotSymbol
                     ? $"JACKPOT! 3x {first.DisplayName} (+{payout})"
                     : (freeSpins > 0
                         ? $"BONUS! 3x {first.DisplayName} (+{payout} & {freeSpins} FREE SPINS!)"
-                        : $"WIN! 3x {first.DisplayName} (+{payout})");
+                        : $"WIN! 3x {first.DisplayName}{wildTag} (+{payout})");
 
                 return new SpinResult(outcomes, payout, multiplier, freeSpins, tier, mask, label);
             }
