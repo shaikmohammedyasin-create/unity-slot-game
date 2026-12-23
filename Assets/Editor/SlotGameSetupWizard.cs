@@ -196,16 +196,103 @@ namespace SlotGame.EditorTools
             gmSo.FindProperty("audioManager").objectReferenceValue = audioMgr;
             gmSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // UIManager stub wired to GameManager & lever button
+            // Attach WinEffectsController (Payline Flash + Coin Burst + Jackpot Banner)
+            GameObject fxLayer = new GameObject("WinEffectsLayer", typeof(RectTransform), typeof(WinEffectsController));
+            fxLayer.transform.SetParent(cabinetObj.transform, false);
+            fxLayer.GetComponent<RectTransform>().sizeDelta = new Vector2(816f, 624f);
+            Image paylineFlash = CreateFixedImage("PaylineFlash", fxLayer.transform, null,
+                new Vector2(4.5f, ReelLocalY), new Vector2(378f, 102f));
+            paylineFlash.color = new Color(1f, 0.84f, 0.32f, 0.45f);
+            paylineFlash.enabled = false;
+            WinEffectsController winFx = fxLayer.GetComponent<WinEffectsController>();
+            SerializedObject fxSo = new SerializedObject(winFx);
+            fxSo.FindProperty("paylineFlashImage").objectReferenceValue = paylineFlash;
+            fxSo.FindProperty("particleRoot").objectReferenceValue = fxLayer.GetComponent<RectTransform>();
+            fxSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Build top-level Paytable & Reset Modals (pre-wired to popup.png)
+            GameObject paytableModal = new GameObject("PaytableModal", typeof(RectTransform), typeof(Image), typeof(PaytableUI));
+            paytableModal.transform.SetParent(canvasObj.transform, false);
+            paytableModal.GetComponent<RectTransform>().sizeDelta = new Vector2(640f, 390f);
+            paytableModal.GetComponent<Image>().sprite = LoadSprite("Assets/UI/Panels/popup.png");
+            PaytableUI paytableUI = paytableModal.GetComponent<PaytableUI>();
+            SerializedObject ptSo = new SerializedObject(paytableUI);
+            ptSo.FindProperty("panelRoot").objectReferenceValue = paytableModal;
+            ptSo.ApplyModifiedPropertiesWithoutUndo();
+            paytableModal.SetActive(false);
+
+            GameObject resetModal = new GameObject("ResetConfirmModal", typeof(RectTransform), typeof(Image), typeof(ConfirmPopupUI));
+            resetModal.transform.SetParent(canvasObj.transform, false);
+            resetModal.GetComponent<RectTransform>().sizeDelta = new Vector2(540f, 300f);
+            resetModal.GetComponent<Image>().sprite = LoadSprite("Assets/UI/Panels/popup.png");
+            ConfirmPopupUI resetUI = resetModal.GetComponent<ConfirmPopupUI>();
+            SerializedObject rcSo = new SerializedObject(resetUI);
+            rcSo.FindProperty("panelRoot").objectReferenceValue = resetModal;
+            rcSo.ApplyModifiedPropertiesWithoutUndo();
+            resetModal.SetActive(false);
+
+            // Auto-wired Status Banner (slot_machine_Middle_box.png)
+            Image bannerImg = CreateFixedImage("StatusBanner", canvasObj.transform,
+                LoadSprite("Assets/UI/Panels/slot_machine_Middle_box.png"),
+                new Vector2(0f, -310f), new Vector2(540f, 68f));
+
+            // Spin button anchored below banner
+            GameObject spinBtnObj = new GameObject("SpinButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            spinBtnObj.transform.SetParent(canvasObj.transform, false);
+            RectTransform spinRt = spinBtnObj.GetComponent<RectTransform>();
+            spinRt.anchoredPosition = new Vector2(0f, -395f);
+            spinRt.sizeDelta = new Vector2(220f, 64f);
+            spinBtnObj.GetComponent<Image>().color = new Color(0.96f, 0.77f, 0.33f);
+            Button spinBtn = spinBtnObj.GetComponent<Button>();
+
+            // UIManager stub wired to GameManager, lever, Spin button & modals
             UIManager uiMgr = canvasObj.AddComponent<UIManager>();
             SerializedObject uiSo = new SerializedObject(uiMgr);
             uiSo.FindProperty("gameManager").objectReferenceValue = gm;
             uiSo.FindProperty("leverButton").objectReferenceValue = leverBtn;
+            uiSo.FindProperty("spinButton").objectReferenceValue = spinBtn;
+            uiSo.FindProperty("paytableUI").objectReferenceValue = paytableUI;
+            uiSo.FindProperty("resetPopupUI").objectReferenceValue = resetUI;
             uiSo.ApplyModifiedPropertiesWithoutUndo();
 
             string scenePath = $"{ScenesFolder}/MainScene.unity";
             EditorSceneManager.SaveScene(scene, scenePath);
             Debug.Log($"[SlotGameSetupWizard] Built and saved {scenePath}. Ready to play or export WebGL!");
+        }
+
+                [MenuItem("Tools/Slot Game/3. Build WebGL (One-Click)")]
+        public static void BuildWebGL()
+        {
+            string scenePath = $"{ScenesFolder}/MainScene.unity";
+            if (!System.IO.File.Exists(scenePath))
+            {
+                BuildMainScene();
+            }
+
+            // Configure WebGL settings for safe GitHub / local HTTP server hosting
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scenePath, true) };
+
+            string outputDir = "Build/WebGL";
+            System.IO.Directory.CreateDirectory(outputDir);
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { scenePath },
+                locationPathName = outputDir,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+
+            var report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            {
+                Debug.Log($"[SlotGameSetupWizard] WebGL build succeeded at {outputDir} ({report.summary.totalSize / (1024 * 1024)} MB).");
+            }
+            else
+            {
+                Debug.LogError($"[SlotGameSetupWizard] WebGL build failed: {report.summary.result}");
+            }
         }
 
         private static void EnsureFolder(string parent, string child)
