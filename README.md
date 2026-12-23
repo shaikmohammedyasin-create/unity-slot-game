@@ -19,6 +19,14 @@ A clean, modular 3-reel slot machine built with Unity (C#), ScriptableObjects, c
 
 ---
 
+## Screenshots
+
+| Gameplay | Jackpot Win State | Paytable & Bonus Modal |
+| :---: | :---: | :---: |
+| ![Gameplay](screenshots/preview_1_gameplay.png) | ![Jackpot](screenshots/preview_2_jackpot.png) | ![Paytable](screenshots/preview_3_paytable.png) |
+
+---
+
 ## Bonus Features
 
 - **Free Spins Bonus:** Landing `3× Golden Bell` awards **+3 Free Spins** (bet is not deducted while spinning free).
@@ -42,8 +50,9 @@ A clean, modular 3-reel slot machine built with Unity (C#), ScriptableObjects, c
 > **Note:** A self-contained interactive HTML5 preview (`Build/WebGL/index.html`) using the exact same sprites, coordinates, RNG math, and SFX is included for instant browser play. To replace it with your native Unity-compiled WebGL binary:
 > 1. Open this folder in **Unity 2022.3 LTS+** (2D Core template).
 > 2. Run **Tools → Slot Game → Generate ScriptableObject Assets** (auto-imports all sprites as `Sprite (2D and UI)` and creates the 4 `SymbolData` assets + `SlotConfig`).
-> 3. Wire the scene using the exact measured reel coordinates in `Assets/Prefabs/PREFAB_BLUEPRINTS.md`.
-> 4. Open **File → Build Settings → WebGL**, set **Player Settings → Publishing Settings → Compression Format → Disabled**, and build to `Build/WebGL/`.
+> 2. Run **Tools → Slot Game → 2. Build MainScene (One-Click)** (auto-generates Cabinet, 3 masked Reels, Lever, HUD Banner, Spin button, WinEffectsController, and Modals).
+> 3. Run **Tools → Slot Game → 3. Build WebGL (One-Click)** (auto-disables WebGL compression and exports directly to `Build/WebGL/`).
+> 4. Run `push_to_github.ps1` in PowerShell to push everything cleanly to your public GitHub repository.
 
 ---
 
