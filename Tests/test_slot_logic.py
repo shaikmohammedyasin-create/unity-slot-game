@@ -245,19 +245,19 @@ def run_all_30_tests():
             assert wf.getnchannels() == 1 and wf.getframerate() == 22050 and wf.getnframes() > 500
     ok(25, "All 5 WAV SFX files pass RIFF/PCM integrity check")
 
-    # 26. All 15 C# scripts pass code-only brace, paren & namespace checks
+    # 26. All 18 C# scripts pass code-only brace, paren & namespace checks
     cs_files = []
     for root, _, files in os.walk(os.path.join(REPO_ROOT, "Assets")):
         for fn in files:
             if fn.endswith(".cs"):
                 cs_files.append(os.path.join(root, fn))
-    assert len(cs_files) == 15, f"Expected 15 C# files, found {len(cs_files)}"
+    assert len(cs_files) == 18, f"Expected 15 C# files, found {len(cs_files)}"
     for path in cs_files:
         txt = strip_cs_comments(open(path, encoding="utf-8").read())
         assert txt.count("{") == txt.count("}"), f"Brace mismatch in {path}"
         assert txt.count("(") == txt.count(")"), f"Paren mismatch in {path}"
         assert "namespace SlotGame." in txt, f"Missing namespace in {path}"
-    ok(26, "All 15 C# scripts pass brace, parenthesis & namespace checks")
+    ok(26, "All 18 C# scripts pass brace, parenthesis & namespace checks")
 
     # 27. Build/WebGL/index.html passes Node.js JS syntax check
     html_path = os.path.join(REPO_ROOT, "Build/WebGL/index.html")
