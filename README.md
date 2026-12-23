@@ -2,6 +2,8 @@
 
 A clean, modular 3-reel slot machine built with Unity (C#), ScriptableObjects, cryptographically seeded weighted RNG, smooth staggered reel animations, synthesized SFX, and a full bonus system.
 
+> **Live playable demo:** [https://shaikmohammedyasin-create.github.io/unity-slot-game/Build/WebGL/](https://shaikmohammedyasin-create.github.io/unity-slot-game/Build/WebGL/)
+
 ---
 
 ## Game Overview
